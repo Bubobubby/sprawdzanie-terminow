@@ -1,0 +1,84 @@
+import requests
+
+BASE_URL = "https://ftrodzinie.pl/wp-admin/admin-ajax.php"
+
+headers = {
+    "User-Agent": "Mozilla/5.0",
+    "X-Requested-With": "XMLHttpRequest",
+    "Referer": "https://ftrodzinie.pl/zapisy-narzeczeni/"
+}
+
+providers = {
+    "Celina Wojtas Kraków, Parafia Św. Jadwigi Królowej - Prądnik Biały" : 79,
+"Marta Łopian" : 12164,
+"Agata Walawska-Budzyn / sanktuarium Jana Pawła / Liszki Parafia Św Mikołaja" : 16054,
+"Agnieszka Czapla /  Wola duchacka zmartwychwstania Pańskiego" : 4866,
+"Agnieszka Jankielewicz / sanktuarium Jana Pawła " : 2640,
+"Agnieszka Sowa-Uchańska / Kraków, Parafia Św. Jana Kantego" : 4466,
+"Anita Mistur / Kraków, Parafia Św. Floriana " : 58,
+"Barbara Skwara  / Kraków, Parafia Matki Bożej Ostrobramskiej /  Kraków-Rakowice, Parafia Najświętszego Imienia Maryi" : 64,
+"Bogusława Rusnak / Kraków, Parafia Św. Floriana  / Kraków, Bazylika Mniejsza św. Trójcy (oo. Dominikanie)" : 586,
+"Dominika Truchan Kraków-Nowy Prokocim, Parafia Miłosierdzia Bożego" : 46,
+"Dorota Bałazińska  / Kraków, Sanktuarium św. Jana Pawła II (Biała sala) / Liszki, Parafia św. Mikołaja " : 112,
+"Elżbieta Ferenc Kraków-Bieńczyce, Par. Matki Bożej Królowej Polski (Arka Pana) / Kraków-Mistrzejowice, Parafia Św. Maksymiliana" : 97,
+"Iwona Koprowska Kraków, Fundacja Towarzyszenia Rodzinie (Poradnia Specjalistyczna) / Kraków, Sanktuarium św. Jana Pawła II (Biała sala) " : 479,
+"Izabela Sałata / Kraków, Parafia Matki Bożej Różańcowej" : 120,
+"Jacek Jarczyk / Kraków-Płaszów, Parafia Najświętszego Serca Pana Jezusa (ul. Saska)" : 59,
+"Jadwiga Charuza /  Kraków, Bazylika Mniejsza św. Trójcy (oo. Dominikanie) / " : 49,
+"Joanna Szpyrka / Kraków-Nowy Bieżanów, Parafia Najświętszej Rodziny" : 3317,
+"Joanna Wilk/  Kraków, Parafia Św. Jana Chrzciciela / Kraków-Wzgórza Krzesławickie, Parafia Miłosierdzia Bożego (Wzgórza Krzesławickie)" : 12166,
+"Magdalena Dej/ Kraków, Fundacja Towarzyszenia Rodzinie (Poradnia Specjalistyczna)" : 85,
+"Maksymilian Dej / Kraków, Opactwo Cystersów w Mogile" : 86,
+"Marek Łażewski / Kraków, Parafia Bożego Ciała" : 121,
+"Marta Kosowska / sanktuarium Jana Pawła " :  104,
+"Maria Luberda- Szczepańska /  Kraków-Płaszów, Parafia Najświętszego Serca Pana Jezusa (ul. Saska)" : 12163,
+"Maria Pikuła / Kraków-Kalinowe, Parafia Św. Józefa Oblubieńca" :  40,
+"Małgorzata Sekalska / Kraków, Fundacja Towarzyszenia Rodzinie (Poradnia Specjalistyczna)" : 7848,
+"Małgorzata Wojdowska / Kraków-Prokocim, Parafia Matki Bożej Dobrej Rady" : 67,
+"Mirosła Strumiński / Kraków-Olszanica, Parafia Matki Bożej Częstochowskiej" : 60,
+"Sławomir Nieradka / Kraków, Opactwo Cystersów w Mogile" : 4825,
+"Tomasz Wiśniewski / Kraków, Fundacja Towarzyszenia Rodzinie (Poradnia Specjalistyczna)" : 12167,
+"Urszula Ślusarska / Kraków, Fundacja Towarzyszenia Rodzinie (Poradnia Specjalistyczna)" : 12165,
+"Wiktoria Wywrot / Kraków, Fundacja Towarzyszenia Rodzinie (Poradnia Specjalistyczna)" : 12168
+}
+
+
+def check_slots(provider_id):
+
+    url = (
+        f"{BASE_URL}"
+        f"?action=wpamelia_api"
+        f"&call=/slots"
+        f"&serviceId=6"
+        f"&serviceDuration=2700"
+        f"&providerIds[]={provider_id}"
+        f"&extras=[]"
+        f"&group=1"
+        f"&page=booking"
+        f"&persons=1"
+    )
+
+    r = requests.get(url, headers=headers)
+
+    if r.status_code != 200:
+        print("Błąd:", r.status_code)
+        return {}
+
+    data = r.json()
+
+    return data["data"]["slots"]
+
+
+for name, pid in providers.items():
+
+    print("\n======", name, "======")
+
+    slots = check_slots(pid)
+
+    if not slots:
+        print("Brak wolnych terminów")
+        continue
+
+    for date in slots:
+        for time in slots[date]:
+            print(date, time)
